@@ -1,7 +1,7 @@
 import math
 
 def f(x):
-    return math.log(x+1) + x**2;
+    return math.log(x+1) + x**2
 
 def g1(x):
     return math.exp(-x**2) - 1
@@ -30,8 +30,11 @@ def fixed_point(g, x0, tol=0.001, n_max=100):
     for i in range(n_max):
         x_new = g(x)
         history.append((x, x_new))
+        if abs(x_new) > 1e6:          # values blow up -> diverges
+            break
         if abs(x_new - x) < tol:
             break
+        x = x_new
     return history
 
 forms = {
@@ -56,7 +59,7 @@ for name, (g, dg) in forms.items():
 
     x_last, x_final = history[-1]
     converged = abs(x_final - x_last) < tol
-    summary.append((name, m, len(history), converged))
+    summary.append((name, m, len(history), x_final, converged))
 
 print("\n=== Comparison ===")
 print(f"{'form':<20} {'max|dg|':>8} {'iter':>5} {'result':>14} {'status':>10}")
